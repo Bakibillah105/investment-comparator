@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Investr — Project Comparator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #1B2B5E; --navy-dark: #111D45; --navy-mid: #2C3E80;
+  --blue: #2563EB; --blue-light: #3B82F6; --blue-pale: #EFF6FF;
+  --teal: #0891B2; --teal-pale: #ECFEFF;
+  --green: #059669; --green-pale: #ECFDF5;
+  --amber: #D97706; --amber-pale: #FFFBEB;
+  --red: #DC2626; --red-pale: #FEF2F2;
+  --purple: #7C3AED; --purple-pale: #F5F3FF;
+  --bg: #F0F4FA; --white: #FFFFFF; --surface: #FFFFFF;
+  --border: #DDE3EF; --border2: #C5CEDE;
+  --text: #1A2340; --muted: #5A6A8A; --hint: #8FA0BF;
+  --gold: #CA8A04; --silver: #64748B; --bronze: #92400E;
+  --radius-sm: 6px; --radius: 10px; --radius-lg: 14px;
+  --shadow-sm: 0 1px 3px rgba(27,43,94,0.08), 0 1px 2px rgba(27,43,94,0.04);
+  --shadow: 0 4px 16px rgba(27,43,94,0.10), 0 1px 4px rgba(27,43,94,0.06);
+  --font: 'Inter', 'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+/* ── Header ── */
+header { background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%); border-bottom: 3px solid var(--blue); }
+.header-inner { max-width: 1200px; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; height: 58px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 34px; height: 34px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.logo-icon svg { width: 18px; height: 18px; color: white; }
+.logo-text { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.4px; }
+.logo-text span { color: #60A5FA; }
+.logo-tag { font-size: 11px; color: rgba(255,255,255,0.45); font-weight: 400; margin-left: 2px; }
+.header-nav { display: flex; align-items: center; gap: 6px; }
+.nav-badge { font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; cursor: default; }
+.nav-badge.green { background: rgba(5,150,105,0.2); color: #34D399; border: 1px solid rgba(52,211,153,0.25); }
+.nav-badge.blue  { background: rgba(59,130,246,0.2); color: #93C5FD; border: 1px solid rgba(147,197,253,0.25); }
+
+/* ── Sub-nav ── */
+.subnav { background: var(--navy); border-bottom: 1px solid rgba(255,255,255,0.08); }
+.subnav-inner { max-width: 1200px; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; gap: 4px; }
+.snav-btn { padding: 10px 16px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.55); border: none; background: none; cursor: pointer; border-bottom: 3px solid transparent; transition: color 0.15s, border-color 0.15s; margin-bottom: -1px; }
+.snav-btn:hover { color: rgba(255,255,255,0.85); }
+.snav-btn.on { color: #fff; border-bottom-color: var(--blue-light); }
+
+.shell { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+/* ── Hero ── */
+.hero { background: linear-gradient(135deg, var(--navy) 0%, #1E3A8A 60%, #1B4FBA 100%); padding: 36px 0 32px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 100% at 80% 50%, rgba(59,130,246,0.18) 0%, transparent 70%); }
+.hero-inner { position: relative; z-index: 1; }
+.hero h1 { font-size: 28px; font-weight: 700; color: #fff; letter-spacing: -0.6px; line-height: 1.2; margin-bottom: 8px; }
+.hero h1 em { font-style: normal; color: #60A5FA; }
+.hero-sub { color: rgba(255,255,255,0.6); font-size: 14px; max-width: 500px; }
+
+/* ── Metrics ── */
+.metrics-bar { background: var(--white); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.metrics-inner { max-width: 1200px; margin: 0 auto; padding: 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.metric { padding: 16px 20px; border-right: 1px solid var(--border); }
+.metric:last-child { border-right: none; }
+.metric-label { font-size: 11px; font-weight: 600; color: var(--hint); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+.metric-value { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1; }
+.metric-value.blue { color: var(--blue); }
+.metric-value.green { color: var(--green); }
+.metric-value.purple { color: var(--purple); }
+.metric-value.sm { font-size: 14px; font-weight: 600; padding-top: 5px; }
+.metric-sub { font-size: 11px; color: var(--hint); margin-top: 2px; }
+
+/* ── Main grid ── */
+.main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; padding: 28px 0 60px; align-items: start; }
+
+/* ── Cards ── */
+.card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); background: #F8FAFF; display: flex; align-items: center; justify-content: space-between; }
+.card-header-left { display: flex; align-items: center; gap: 8px; }
+.card-title { font-size: 12px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .07em; }
+.card-body { padding: 18px; }
+
+/* ── Reset btn ── */
+.card-reset-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; padding: 5px 10px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--red-pale); color: var(--red);
+  border: 1.5px solid rgba(220,38,38,0.25);
+  font-family: var(--font); transition: background 0.15s, border-color 0.15s;
+}
+.card-reset-btn:hover { background: #FEE2E2; border-color: rgba(220,38,38,0.5); }
+
+/* ── Modal ── */
+.modal-overlay { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(17,29,69,0.55); backdrop-filter: blur(2px); align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: #fff; border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(17,29,69,0.25); padding: 28px; max-width: 380px; width: 90%; text-align: center; }
+.modal-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--red-pale); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; border: 2px solid rgba(220,38,38,0.2); }
+.modal-icon svg { width: 24px; height: 24px; color: var(--red); }
+.modal h2 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.modal p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 22px; }
+.modal-btns { display: flex; gap: 10px; justify-content: center; }
+.modal-cancel { padding: 9px 22px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--border2); border-radius: var(--radius-sm); background: #fff; color: var(--muted); cursor: pointer; font-family: var(--font); }
+.modal-cancel:hover { background: var(--bg); }
+.modal-confirm { padding: 9px 22px; font-size: 13px; font-weight: 600; border: none; border-radius: var(--radius-sm); background: var(--red); color: #fff; cursor: pointer; font-family: var(--font); display: flex; align-items: center; gap: 6px; }
+.modal-confirm:hover { background: #B91C1C; }
+
+/* ── Edit modal ── */
+.edit-modal { background: #fff; border-radius: var(--radius-lg); box-shadow: 0 20px 60px rgba(17,29,69,0.25); padding: 24px; max-width: 440px; width: 95%; }
+.edit-modal h2 { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 16px; text-align: left; }
+.edit-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.edit-save { padding: 9px 22px; font-size: 13px; font-weight: 600; border: none; border-radius: var(--radius-sm); background: var(--blue); color: #fff; cursor: pointer; font-family: var(--font); }
+.edit-save:hover { background: var(--navy-mid); }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 13px; }
+.form-group:last-child { margin-bottom: 0; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; display: block; }
+.form-label .req { color: var(--red); margin-left: 2px; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 22px 1fr; gap: 6px; align-items: center; }
+.range-sep { font-size: 12px; color: var(--hint); text-align: center; }
+
+input[type="text"], input[type="number"], select {
+  width: 100%; background: #fff; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: var(--font); font-size: 13px; padding: 8px 10px;
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+input[type="number"] { -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input:focus, select:focus { border-color: var(--blue-light); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+input::placeholder { color: var(--hint); }
+
+/* ── Toggles ── */
+.toggle-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--blue-pale); border: 1.5px solid #BFDBFE; border-radius: var(--radius-sm); cursor: pointer; margin-top: 2px; }
+.toggle-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; border: none; box-shadow: none; }
+.toggle-row input[type="checkbox"]:focus { box-shadow: none; }
+.toggle-row span { font-size: 13px; color: var(--blue); font-weight: 500; }
+
+.flex-extra { display: none; margin-top: 12px; background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: var(--radius-sm); padding: 14px; }
+.flex-extra.show { display: block; }
+.flex-extra-title { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; }
+.hint { font-size: 11px; color: var(--hint); margin-top: 6px; line-height: 1.5; }
+
+.autofill-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(5,150,105,0.08); border: 1.5px solid rgba(5,150,105,0.2); border-radius: var(--radius-sm); margin-bottom: 10px; cursor: pointer; }
+.autofill-row input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--green); cursor: pointer; box-shadow: none; border: none; }
+.autofill-row input[type="checkbox"]:focus { box-shadow: none; }
+.autofill-row span { font-size: 12px; color: var(--green); font-weight: 500; }
+
+/* ── Add button ── */
+.add-btn {
+  width: 100%; padding: 10px; margin-top: 16px;
+  background: var(--blue); color: #fff; border: none;
+  border-radius: var(--radius-sm); font-family: var(--font);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+}
+.add-btn:hover:not(:disabled) { background: var(--navy-mid); }
+.add-btn:active:not(:disabled) { transform: scale(.98); }
+.add-btn:disabled { opacity: 0.4; cursor: not-allowed; background: #94A3B8; }
+
+/* ── Scenario ── */
+.scenario-bar { display: flex; background: #F1F5FF; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+.sc-btn { flex: 1; padding: 7px 0; font-size: 12px; font-weight: 600; border: none; border-radius: 5px; cursor: pointer; background: none; color: var(--hint); transition: all 0.15s; }
+.sc-btn.on { background: #fff; box-shadow: var(--shadow-sm); }
+.sc-btn.on.conservative { color: var(--red); }
+.sc-btn.on.midpoint { color: var(--amber); }
+.sc-btn.on.optimistic { color: var(--green); }
+
+/* ── Weights ── */
+.weight-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.weight-label { font-size: 12px; color: var(--muted); width: 145px; flex-shrink: 0; font-weight: 500; }
+.weight-val { font-size: 12px; font-weight: 700; color: var(--blue); width: 32px; text-align: right; }
+input[type="range"] { flex: 1; -webkit-appearance: none; appearance: none; height: 5px; border-radius: 5px; background: #E2E8F8; outline: none; cursor: pointer; border: none; box-shadow: none; }
+input[type="range"]:focus { box-shadow: none; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--blue); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--blue); cursor: pointer; }
+input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--blue); border: 2px solid #fff; cursor: pointer; }
+
+/* ── Project rows ── */
+.right-panel { min-width: 0; }
+.projects-list { display: flex; flex-direction: column; }
+.empty-state { text-align: center; padding: 52px 24px; color: var(--hint); }
+.empty-state .empty-icon { width: 52px; height: 52px; background: var(--blue-pale); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+.empty-state .empty-icon svg { width: 24px; height: 24px; color: var(--blue-light); }
+.empty-state p { font-size: 14px; font-weight: 500; color: var(--muted); }
+.empty-state small { font-size: 12px; color: var(--hint); margin-top: 4px; display: block; }
+
+.project-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); transition: background 0.12s; }
+.project-row:last-child { border-bottom: none; }
+.project-row:hover { background: #F8FAFF; }
+.project-row.top-rank { background: linear-gradient(90deg, #FFFBEB 0%, #fff 60%); }
+
+.rank-badge { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.rank-1 { background: #FEF3C7; color: var(--gold); border: 1.5px solid #FDE68A; }
+.rank-2 { background: #F1F5F9; color: var(--silver); border: 1.5px solid #CBD5E1; }
+.rank-3 { background: #FEF3E2; color: var(--bronze); border: 1.5px solid #FCD9A0; }
+.rank-n { background: var(--blue-pale); color: var(--blue); border: 1.5px solid #BFDBFE; }
+
+.proj-info { flex: 1; min-width: 0; }
+.proj-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-meta { font-size: 12px; color: var(--hint); margin-bottom: 7px; }
+.proj-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
+.pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+.pill-green { background: var(--green-pale); color: var(--green); border: 1px solid rgba(5,150,105,0.2); }
+.pill-red { background: var(--red-pale); color: var(--red); border: 1px solid rgba(220,38,38,0.2); }
+.pill-amber { background: var(--amber-pale); color: var(--amber); border: 1px solid rgba(217,119,6,0.2); }
+.pill-blue { background: var(--blue-pale); color: var(--blue); border: 1px solid #BFDBFE; }
+.pill-purple { background: var(--purple-pale); color: var(--purple); border: 1px solid rgba(124,58,237,0.2); }
+.bar-track { height: 4px; background: #E8EFF8; border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width .4s ease; }
+
+.proj-score { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+.score-num { font-size: 20px; font-weight: 700; color: var(--navy); line-height: 1; }
+.score-lbl { font-size: 10px; color: var(--hint); text-transform: uppercase; letter-spacing: .05em; }
+
+.action-btns { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; margin-top: 0; }
+.act-btn { background: none; border: none; cursor: pointer; color: var(--hint); padding: 5px; display: flex; align-items: center; border-radius: 5px; transition: color 0.12s, background 0.12s; }
+.act-btn.edit:hover { color: var(--blue); background: var(--blue-pale); }
+.act-btn.del:hover { color: var(--red); background: var(--red-pale); }
+
+/* ── Verdict ── */
+.verdict { background: linear-gradient(135deg, #EFF6FF 0%, #F0F9FF 100%); border: 1.5px solid #BFDBFE; border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 14px 18px; }
+.verdict-title { font-size: 12px; font-weight: 700; color: var(--blue); margin-bottom: 5px; display: flex; align-items: center; gap: 5px; text-transform: uppercase; letter-spacing: .05em; }
+.verdict-body { font-size: 13px; color: var(--muted); line-height: 1.65; }
+.verdict-body strong { color: var(--navy); font-weight: 600; }
+
+/* ── Chart ── */
+.chart-legend { display: flex; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; padding: 14px 18px 0; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.chart-wrap { position: relative; width: 100%; height: 280px; padding: 0 18px 18px; }
+
+/* ── Calculator ── */
+.calc-body { padding: 18px; }
+.scenario-result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 14px; }
+.scenario-result { border-radius: var(--radius); padding: 14px 12px; text-align: center; border: 1.5px solid transparent; }
+.sr-conservative { background: var(--red-pale); border-color: rgba(220,38,38,0.2); }
+.sr-midpoint { background: var(--amber-pale); border-color: rgba(217,119,6,0.2); }
+.sr-optimistic { background: var(--green-pale); border-color: rgba(5,150,105,0.2); }
+.sr-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+.sr-conservative .sr-label { color: var(--red); }
+.sr-midpoint .sr-label { color: var(--amber); }
+.sr-optimistic .sr-label { color: var(--green); }
+.sr-profit { font-size: 17px; font-weight: 700; line-height: 1.2; }
+.sr-conservative .sr-profit { color: var(--red); }
+.sr-midpoint .sr-profit { color: var(--amber); }
+.sr-optimistic .sr-profit { color: var(--green); }
+.sr-total { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.sr-total strong { color: var(--text); }
+
+.payout-section { margin-top: 18px; }
+.payout-title { font-size: 11px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px solid var(--blue-pale); }
+.payout-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.payout-table th { text-align: left; padding: 6px 8px; font-size: 10px; font-weight: 700; color: var(--hint); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--border); background: #F8FAFF; }
+.payout-table th:not(:first-child) { text-align: center; }
+.payout-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); color: var(--muted); }
+.payout-table tr:last-child td { border-bottom: none; }
+.payout-table td.month { font-weight: 600; color: var(--text); }
+.payout-table td.amt-con { text-align: center; color: var(--red); font-weight: 600; }
+.payout-table td.amt-mid { text-align: center; color: var(--amber); font-weight: 600; }
+.payout-table td.amt-opt { text-align: center; color: var(--green); font-weight: 600; }
+.payout-table td.cumul { text-align: right; color: var(--hint); font-size: 11px; }
+
+/* ── Calculator info strip ── */
+.calc-info-strip {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 0; border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  margin-bottom: 14px;
+}
+.calc-info-cell {
+  padding: 10px 12px; border-right: 1px solid var(--border); background: #F8FAFF;
+}
+.calc-info-cell:last-child { border-right: none; }
+.calc-info-label { font-size: 10px; font-weight: 700; color: var(--hint); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+.calc-info-val { font-size: 14px; font-weight: 700; color: var(--navy); }
+.calc-info-val.green { color: var(--green); }
+
+.calc-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.calc-dual-section { }
+.calc-dual-title {
+  font-size: 11px; font-weight: 700; color: var(--navy); text-transform: uppercase;
+  letter-spacing: .07em; margin-bottom: 8px; padding-bottom: 6px;
+  border-bottom: 2px solid var(--blue-pale);
+}
+
+/* ── Details ── */
+.detail-list { display: flex; flex-direction: column; gap: 14px; padding: 4px 0; }
+.detail-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+.detail-card-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #F8FAFF; border-bottom: 1px solid var(--border); }
+.detail-name { font-size: 15px; font-weight: 700; color: var(--navy); flex: 1; }
+.scenario-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.sc-col { padding: 12px; text-align: center; border-right: 1px solid var(--border); }
+.sc-col:last-child { border-right: none; }
+.sc-col-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+.sc-col-val { font-size: 18px; font-weight: 700; }
+.sc-col.con { background: var(--red-pale); }
+.sc-col.mid { background: var(--amber-pale); }
+.sc-col.opt { background: var(--green-pale); }
+.sc-col.con .sc-col-label, .sc-col.con .sc-col-val { color: var(--red); }
+.sc-col.mid .sc-col-label, .sc-col.mid .sc-col-val { color: var(--amber); }
+.sc-col.opt .sc-col-label, .sc-col.opt .sc-col-val { color: var(--green); }
+.detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.detail-table td { padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.detail-table tr:last-child td { border-bottom: none; }
+.detail-table td:first-child { color: var(--muted); font-weight: 500; }
+.detail-table td:last-child { text-align: right; font-weight: 600; color: var(--text); }
+
+/* ── Footer ── */
+footer { background: var(--navy-dark); border-top: 1px solid rgba(255,255,255,0.06); padding: 20px 0; }
+.footer-inner { max-width: 1200px; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
+.footer-logo { font-size: 15px; font-weight: 700; color: #fff; }
+.footer-logo span { color: #60A5FA; }
+.footer-text { font-size: 12px; color: rgba(255,255,255,0.35); }
+
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.section-label { font-size: 11px; font-weight: 700; color: var(--hint); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; }
+.panel { display: flex; flex-direction: column; gap: 16px; }
+
+@media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } .metrics-inner { grid-template-columns: 1fr 1fr; } .metric { border-bottom: 1px solid var(--border); } }
+@media (max-width: 560px) { .metrics-inner { grid-template-columns: 1fr; } .scenario-result-grid { grid-template-columns: 1fr; } .scenario-cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+      <div><div class="logo-text">Invest<span>r</span><span class="logo-tag">Project Comparator</span></div></div>
+    </div>
+    <div class="header-nav"></div>
+  </div>
+</header>
+
+<nav class="subnav">
+  <div class="subnav-inner">
+    <button class="snav-btn on" onclick="switchTab('rank',this)">Ranking</button>
+    <button class="snav-btn" onclick="switchTab('chart',this)">Chart</button>
+    <button class="snav-btn" onclick="switchTab('calc',this)">Return Calculator</button>
+    <button class="snav-btn" onclick="switchTab('detail',this)">Details</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="shell hero-inner">
+    <h1>Find your best <em>investment</em>,<br>not just the highest number.</h1>
+    <p class="hero-sub">Add projects with profit ranges, rank by weighted criteria, and simulate exact returns — including periodic payouts.</p>
+  </div>
+</div>
+
+<div class="metrics-bar">
+  <div class="metrics-inner">
+    <div class="metric"><div class="metric-label">Projects added</div><div class="metric-value blue" id="mTotal">0</div></div>
+    <div class="metric"><div class="metric-label">Best monthly rate (mid)</div><div class="metric-value green" id="mRate">—</div><div class="metric-sub">Monthly return</div></div>
+    <div class="metric"><div class="metric-label">Highest return (best case)</div><div class="metric-value purple" id="mProfit">—</div><div class="metric-sub">Total profit %</div></div>
+    <div class="metric"><div class="metric-label">Top ranked project</div><div class="metric-value sm" id="mTop">—</div></div>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="main-grid">
+
+    <aside class="panel">
+
+      <!-- #4: removed + icon from card-header -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Add a project</span>
+          <button class="card-reset-btn" onclick="openResetModal()" title="Reset all projects">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+            Reset all
+          </button>
+        </div>
+        <div class="card-body">
+
+          <!-- #3: star marks on mandatory fields -->
+          <div class="form-group">
+            <label class="form-label">Project name <span class="req">*</span></label>
+            <input type="text" id="iName" placeholder="e.g. Solar Farm Alpha" oninput="checkForm()" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Min. investment (৳) <span class="req">*</span></label>
+              <input type="number" id="iMin" placeholder="5,000" min="0" step="any" oninput="checkForm()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Duration (months) <span class="req">*</span></label>
+              <input type="number" id="iDuration" placeholder="12" min="1" step="1" oninput="checkForm()" />
+            </div>
+          </div>
+
+          <!-- #3 & #7: star marks, step=0.01 for decimals -->
+          <div class="form-group">
+            <label class="form-label">Profit % range <span class="req">*</span></label>
+            <div class="form-grid-3">
+              <input type="number" id="iProfitMin" placeholder="Min e.g. 5.5" step="0.01" min="0" oninput="checkForm(); syncAutofill();" />
+              <span class="range-sep">–</span>
+              <input type="number" id="iProfitMax" placeholder="Max e.g. 7.2" step="0.01" min="0" oninput="checkForm(); syncAutofill();" />
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="iFlexible" onchange="toggleFlex(); checkForm();" />
+            <span>Project pays out periodically</span>
+          </label>
+
+          <div class="flex-extra" id="flexExtra">
+            <div class="flex-extra-title">Payout schedule</div>
+
+            <div class="form-group">
+              <label class="form-label">Payout every (months) <span class="req">*</span></label>
+              <input type="number" id="iPayoutEvery" placeholder="e.g. 2" min="1" step="1" oninput="checkForm()" />
+            </div>
+
+            <!-- #1: auto-fill checkbox -->
+            <label class="autofill-row">
+              <input type="checkbox" id="iAutoFill" checked onchange="syncAutofill(); checkForm();" />
+              <span>Per payout profit = total profit range (distributed equally)</span>
+            </label>
+
+            <!-- #7: step=0.01 for decimals -->
+            <div class="form-group" id="payoutPctGroup">
+              <label class="form-label">Profit % per payout (range)</label>
+              <div class="form-grid-3">
+                <input type="number" id="iPayoutMin" placeholder="Min" step="0.01" min="0" oninput="checkForm()" />
+                <span class="range-sep">–</span>
+                <input type="number" id="iPayoutMax" placeholder="Max" step="0.01" min="0" oninput="checkForm()" />
+              </div>
+            </div>
+
+            <p class="hint" id="payoutHint">When auto-fill is on, total profit is split equally across payouts. E.g. 6% over 6 months paying every 2 months = 3 payouts of 2% each.</p>
+          </div>
+
+          <!-- #2: removed + icon; #3: disabled by default -->
+          <button class="add-btn" id="addBtn" onclick="addProject()" disabled>Add project</button>
+        </div>
+      </div>
+
+      <!-- #5: removed + icon, title aligned left -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Scenario &amp; Weights</span>
+        </div>
+        <div class="card-body">
+          <div class="section-label">Ranking scenario</div>
+          <div class="scenario-bar">
+            <button class="sc-btn conservative" onclick="setScenario('min',this)">Conservative</button>
+            <button class="sc-btn midpoint on" onclick="setScenario('mid',this)">Midpoint</button>
+            <button class="sc-btn optimistic" onclick="setScenario('max',this)">Optimistic</button>
+          </div>
+          <p class="hint" style="margin-top:6px; margin-bottom:14px;">Ranking uses the selected scenario's profit figures.</p>
+          <div class="divider"></div>
+          <div class="section-label">Ranking weights</div>
+          <div class="weight-row"><span class="weight-label">Return efficiency</span><input type="range" min="0" max="100" value="40" id="wRate" step="1" oninput="updateWeights()" /><span class="weight-val" id="wRateV">40%</span></div>
+          <div class="weight-row"><span class="weight-label">Total profit %</span><input type="range" min="0" max="100" value="25" id="wTotal" step="1" oninput="updateWeights()" /><span class="weight-val" id="wTotalV">25%</span></div>
+          <div class="weight-row"><span class="weight-label">Shorter duration</span><input type="range" min="0" max="100" value="20" id="wDur" step="1" oninput="updateWeights()" /><span class="weight-val" id="wDurV">20%</span></div>
+          <div class="weight-row"><span class="weight-label">Payout frequency</span><input type="range" min="0" max="100" value="10" id="wFreq" step="1" oninput="updateWeights()" /><span class="weight-val" id="wFreqV">10%</span></div>
+          <div class="weight-row" style="margin-bottom:0;"><span class="weight-label">Low min. investment</span><input type="range" min="0" max="100" value="5" id="wMin" step="1" oninput="updateWeights()" /><span class="weight-val" id="wMinV">5%</span></div>
+          <p class="hint" style="margin-top:10px;"><strong>Return efficiency</strong> = profit ÷ duration. <strong>Shorter duration</strong> directly rewards faster projects.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="right-panel">
+
+      <!-- RANKING — #6: removed icon, title left-aligned -->
+      <div id="tabRank">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Project ranking</span></div>
+          <div class="projects-list" id="projectsList">
+            <div class="empty-state">
+              <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+              <p>No projects added yet</p><small>Use the panel on the left to add your first project.</small>
+            </div>
+          </div>
+          <div class="verdict" id="verdictBox" style="display:none;">
+            <div class="verdict-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg> Recommendation</div>
+            <div class="verdict-body" id="verdictText"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART -->
+      <div id="tabChart" style="display:none;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Score comparison</span></div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#DC2626;"></div> Conservative</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#D97706;"></div> Midpoint</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#059669;"></div> Optimistic</div>
+          </div>
+          <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- CALCULATOR -->
+      <div id="tabCalc" style="display:none;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Return calculator</span></div>
+          <div class="calc-body">
+            <div class="form-grid-2">
+              <div class="form-group"><label class="form-label">Select project</label><select id="calcProject" onchange="calcReturn()"><option value="">— choose —</option></select></div>
+              <div class="form-group"><label class="form-label">Investment amount (৳)</label><input type="number" id="calcAmt" placeholder="10,000" min="0" step="any" oninput="calcReturn()" /></div>
+            </div>
+            <div id="calcResult"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETAIL -->
+      <div id="tabDetail" style="display:none;">
+        <div class="detail-list" id="detailList">
+          <div class="empty-state" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><p>No projects yet</p></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- RESET MODAL -->
+<div class="modal-overlay" id="resetModal" onclick="closeResetModal(event)">
+  <div class="modal">
+    <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg></div>
+    <h2>Reset all projects?</h2>
+    <p>This will permanently remove all <span id="modalCount">0</span> project(s). Weights and scenario are kept.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeResetModal()">Cancel</button>
+      <button class="modal-confirm" onclick="confirmReset()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg> Yes, reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal" onclick="closeEditModal(event)">
+  <div class="edit-modal">
+    <h2>Edit project</h2>
+    <div class="form-group"><label class="form-label">Project name <span class="req">*</span></label><input type="text" id="eName" /></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label class="form-label">Min. investment (৳) <span class="req">*</span></label><input type="number" id="eMin" step="any" min="0" /></div>
+      <div class="form-group"><label class="form-label">Duration (months) <span class="req">*</span></label><input type="number" id="eDuration" min="1" step="1" /></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Profit % range <span class="req">*</span></label>
+      <div class="form-grid-3">
+        <input type="number" id="eProfitMin" step="0.01" min="0" />
+        <span class="range-sep">–</span>
+        <input type="number" id="eProfitMax" step="0.01" min="0" />
+      </div>
+    </div>
+    <label class="toggle-row" style="margin-bottom:8px;">
+      <input type="checkbox" id="eFlexible" onchange="toggleEditFlex()" />
+      <span>Periodic payouts</span>
+    </label>
+    <div id="eFlexExtra" style="display:none; background:#EFF6FF; border:1.5px solid #BFDBFE; border-radius:6px; padding:12px; margin-bottom:8px;">
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Payout every (months)</label><input type="number" id="ePayoutEvery" min="1" step="1" /></div>
+      </div>
+      <label class="autofill-row" style="margin-bottom:8px;">
+        <input type="checkbox" id="eAutoFill" checked onchange="syncEditAutofill()" />
+        <span>Auto-fill from total profit range</span>
+      </label>
+      <div id="ePayoutPctGroup">
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">Profit % per payout</label>
+          <div class="form-grid-3">
+            <input type="number" id="ePayoutMin" step="0.01" min="0" />
+            <span class="range-sep">–</span>
+            <input type="number" id="ePayoutMax" step="0.01" min="0" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="edit-btns">
+      <button class="modal-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="edit-save" onclick="saveEdit()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-logo">Invest<span>r</span></span>
+    <span class="footer-text">All calculations are estimates for comparison only. Not financial advice.</span>
+  </div>
+</footer>
+
+<script>
+let projects = [];
+let chartInst = null;
+let activeTab = 'rank';
+let scenario = 'mid';
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+const fmt = v => '৳' + Math.round(v).toLocaleString('en');
+const fmtP = v => v.toFixed(2) + '%';
+const profitFor = (p, sc) => sc === 'min' ? p.profitMin : sc === 'max' ? p.profitMax : (p.profitMin + p.profitMax) / 2;
+const COLORS = ['#2563EB','#059669','#7C3AED','#0891B2','#D97706','#DC2626','#065F46'];
+const rcls = i => ['rank-1','rank-2','rank-3'][i] || 'rank-n';
+
+/* ── Reset ── */
+function openResetModal() { $('modalCount').textContent = projects.length; $('resetModal').classList.add('show'); }
+function closeResetModal(e) { if (e && e.target !== $('resetModal')) return; $('resetModal').classList.remove('show'); }
+function confirmReset() { projects = []; if (chartInst) { chartInst.destroy(); chartInst = null; } $('resetModal').classList.remove('show'); render(); }
+
+/* ── Edit modal ── */
+function openEditModal(id) {
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  $('eName').value = p.name;
+  $('eMin').value = p.minInv;
+  $('eDuration').value = p.duration;
+  $('eProfitMin').value = p.profitMin;
+  $('eProfitMax').value = p.profitMax;
+  $('eFlexible').checked = p.flexible;
+  if (p.flexible) {
+    $('eFlexExtra').style.display = 'block';
+    $('ePayoutEvery').value = p.payoutEvery;
+    $('eAutoFill').checked = p.autoFill !== false;
+    $('ePayoutMin').value = p.payoutMinPerPayout || '';
+    $('ePayoutMax').value = p.payoutMaxPerPayout || '';
+    syncEditAutofill();
+  } else {
+    $('eFlexExtra').style.display = 'none';
+  }
+  $('editModal').classList.add('show');
+}
+function closeEditModal(e) { if (e && e.target !== $('editModal')) return; $('editModal').classList.remove('show'); editingId = null; }
+function toggleEditFlex() { $('eFlexExtra').style.display = $('eFlexible').checked ? 'block' : 'none'; }
+function syncEditAutofill() {
+  const on = $('eAutoFill').checked;
+  if (on) {
+    const dur = parseInt($('eDuration').value) || 12;
+    const pe = parseInt($('ePayoutEvery').value) || 1;
+    const n = Math.floor(dur / pe) || 1;
+    $('ePayoutMin').value = (parseFloat($('eProfitMin').value) / n).toFixed(2);
+    $('ePayoutMax').value = (parseFloat($('eProfitMax').value) / n).toFixed(2);
+  }
+  $('ePayoutMin').readOnly = on;
+  $('ePayoutMax').readOnly = on;
+  $('ePayoutMin').style.opacity = on ? 0.5 : 1;
+  $('ePayoutMax').style.opacity = on ? 0.5 : 1;
+}
+
+function saveEdit() {
+  const p = projects.find(x => x.id === editingId);
+  if (!p) return;
+  const name = $('eName').value.trim();
+  const minInv = parseFloat($('eMin').value) || 0;
+  const duration = parseInt($('eDuration').value);
+  const profitMin = parseFloat($('eProfitMin').value);
+  const profitMax = parseFloat($('eProfitMax').value);
+  const flexible = $('eFlexible').checked;
+  if (!name || isNaN(profitMin) || isNaN(profitMax) || isNaN(duration) || duration < 1) return alert('Fill all required fields.');
+  if (profitMax < profitMin) return alert('Profit max must be >= min.');
+
+  p.name = name; p.minInv = minInv; p.duration = duration;
+  p.profitMin = profitMin; p.profitMax = profitMax; p.flexible = flexible;
+
+  if (flexible) {
+    p.payoutEvery = parseInt($('ePayoutEvery').value) || 1;
+    p.numPayouts = Math.floor(duration / p.payoutEvery);
+    p.autoFill = $('eAutoFill').checked;
+    if (p.autoFill) {
+      p.payoutMinPerPayout = profitMin / p.numPayouts;
+      p.payoutMaxPerPayout = profitMax / p.numPayouts;
+    } else {
+      p.payoutMinPerPayout = parseFloat($('ePayoutMin').value) || 0;
+      p.payoutMaxPerPayout = parseFloat($('ePayoutMax').value) || 0;
+    }
+  } else {
+    p.payoutEvery = null; p.numPayouts = null; p.autoFill = true;
+    p.payoutMinPerPayout = null; p.payoutMaxPerPayout = null;
+  }
+
+  closeEditModal();
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('resetModal').classList.remove('show'); $('editModal').classList.remove('show'); }
+});
+
+/* ── Form validation (#3) ── */
+function checkForm() {
+  const name = $('iName').value.trim();
+  const minInv = $('iMin').value;
+  const duration = $('iDuration').value;
+  const profitMin = $('iProfitMin').value;
+  const profitMax = $('iProfitMax').value;
+  const flexible = $('iFlexible').checked;
+  let valid = name && minInv && duration && profitMin && profitMax;
+  if (flexible) {
+    valid = valid && $('iPayoutEvery').value;
+    if (!$('iAutoFill').checked) {
+      valid = valid && $('iPayoutMin').value && $('iPayoutMax').value;
+    }
+  }
+  $('addBtn').disabled = !valid;
+}
+
+/* ── Toggle flex & auto-fill (#1) ── */
+function toggleFlex() {
+  const on = $('iFlexible').checked;
+  $('flexExtra').classList.toggle('show', on);
+  if (on) syncAutofill();
+}
+
+function syncAutofill() {
+  const on = $('iAutoFill').checked;
+  const duration = parseInt($('iDuration').value) || 12;
+  const payoutEvery = parseInt($('iPayoutEvery').value) || 1;
+  const numPayouts = Math.floor(duration / payoutEvery) || 1;
+
+  if (on) {
+    const profMin = parseFloat($('iProfitMin').value) || 0;
+    const profMax = parseFloat($('iProfitMax').value) || 0;
+    $('iPayoutMin').value = numPayouts > 0 ? (profMin / numPayouts).toFixed(2) : '';
+    $('iPayoutMax').value = numPayouts > 0 ? (profMax / numPayouts).toFixed(2) : '';
+  }
+  $('iPayoutMin').readOnly = on;
+  $('iPayoutMax').readOnly = on;
+  $('iPayoutMin').style.opacity = on ? 0.5 : 1;
+  $('iPayoutMax').style.opacity = on ? 0.5 : 1;
+  $('payoutHint').textContent = on
+    ? 'Auto-fill: total profit is split equally across payouts. E.g. 6% over 6 months, paying every 2 months = 3 payouts of 2% each.'
+    : 'Manual: enter per-payout profit separately. Total will be calculated as payouts × per-payout %.';
+}
+
+/* ── Scenario ── */
+function setScenario(s, btn) { scenario = s; document.querySelectorAll('.sc-btn').forEach(b => b.classList.remove('on')); btn.classList.add('on'); render(); }
+
+/* ── Weights ── */
+function updateWeights() {
+  ['Rate','Total','Dur','Freq','Min'].forEach(k => $('w'+k+'V').textContent = $('w'+k).value + '%');
+  render();
+}
+function getW() {
+  const r=+$('wRate').value, t=+$('wTotal').value, d=+$('wDur').value,
+        f=+$('wFreq').value, m=+$('wMin').value, s=r+t+d+f+m||1;
+  return { rate:r/s, total:t/s, dur:d/s, freq:f/s, min:m/s };
+}
+
+/* ── Add project (#9: fixed calculation) ── */
+function addProject() {
+  const name = $('iName').value.trim();
+  const minInv = parseFloat($('iMin').value) || 0;
+  const duration = parseInt($('iDuration').value);
+  const profitMin = parseFloat($('iProfitMin').value);
+  const profitMax = parseFloat($('iProfitMax').value);
+  const flexible = $('iFlexible').checked;
+  const autoFill = flexible ? $('iAutoFill').checked : true;
+  const payoutEvery = flexible ? parseInt($('iPayoutEvery').value) : null;
+
+  if (!name) return;
+  if (isNaN(profitMin)||isNaN(profitMax)||profitMin<0||profitMax<profitMin) return alert('Enter a valid profit range.');
+  if (isNaN(duration)||duration<1) return alert('Enter a valid duration.');
+  if (flexible && (!payoutEvery||payoutEvery<1)) return alert('Enter payout interval.');
+
+  const numPayouts = flexible ? Math.floor(duration / payoutEvery) : null;
+
+  /* #9: TOTAL profit = entered profit range. Per-payout is derived. */
+  let payoutMinPP = null, payoutMaxPP = null;
+  let totalMin = profitMin, totalMax = profitMax;
+
+  if (flexible) {
+    if (autoFill) {
+      /* Auto-fill: total IS the entered profit %, per payout = total / numPayouts */
+      payoutMinPP = profitMin / numPayouts;
+      payoutMaxPP = profitMax / numPayouts;
+    } else {
+      /* Manual: user entered per-payout values, total = numPayouts × per_payout */
+      payoutMinPP = parseFloat($('iPayoutMin').value);
+      payoutMaxPP = parseFloat($('iPayoutMax').value);
+      if (isNaN(payoutMinPP)||isNaN(payoutMaxPP)||payoutMinPP<=0) return alert('Enter valid payout % range.');
+      totalMin = numPayouts * payoutMinPP;
+      totalMax = numPayouts * payoutMaxPP;
+    }
+  }
+
+  projects.push({
+    id: Date.now(), name, minInv, duration, flexible, autoFill,
+    profitMin: totalMin, profitMax: totalMax,
+    payoutEvery, numPayouts,
+    payoutMinPerPayout: payoutMinPP, payoutMaxPerPayout: payoutMaxPP
+  });
+
+  ['iName','iMin','iDuration','iProfitMin','iProfitMax','iPayoutEvery','iPayoutMin','iPayoutMax'].forEach(id => $(id).value = '');
+  $('iFlexible').checked = false;
+  $('iAutoFill').checked = true;
+  $('flexExtra').classList.remove('show');
+  $('addBtn').disabled = true;
+  render();
+}
+
+function removeProject(id) { projects = projects.filter(p => p.id !== id); render(); }
+
+/* ── Scoring (#10: duration as explicit weight) ── */
+function scoreProjects(sc) {
+  if (!projects.length) return [];
+  const w = getW();
+  const scored = projects.map(p => {
+    const profit = profitFor(p, sc);
+    return { ...p, profit, monthlyRate: profit / p.duration,
+             freqScore: p.flexible && p.payoutEvery ? 1/p.payoutEvery : 0 };
+  });
+  const maxRate = Math.max(...scored.map(p => p.monthlyRate)) || 1;
+  const maxProfit = Math.max(...scored.map(p => p.profit)) || 1;
+  const maxFreq = Math.max(...scored.map(p => p.freqScore)) || 1;
+  const maxMin = Math.max(...scored.map(p => p.minInv)) || 1;
+  const minDur = Math.min(...scored.map(p => p.duration)) || 1;
+  const maxDur = Math.max(...scored.map(p => p.duration)) || 1;
+  return scored.map(p => ({
+    ...p,
+    score: (
+      w.rate  * (p.monthlyRate / maxRate) +
+      w.total * (p.profit / maxProfit) +
+      w.dur   * (maxDur > minDur ? (1 - (p.duration - minDur)/(maxDur - minDur)) : 1) +
+      w.freq  * (p.freqScore / maxFreq) +
+      w.min   * (1 - (p.minInv / maxMin))
+    ) * 100
+  })).sort((a,b) => b.score - a.score);
+}
+
+/* ── Render ── */
+function render() {
+  const ranked = scoreProjects(scenario);
+  updateMetrics(ranked);
+  renderList(ranked);
+  renderVerdict(ranked);
+  if (activeTab==='chart') renderChart();
+  if (activeTab==='detail') renderDetail(ranked);
+  if (activeTab==='calc') { updateCalcDropdown(); calcReturn(); }
+}
+
+function updateMetrics(ranked) {
+  $('mTotal').textContent = projects.length;
+  if (!ranked.length) { ['mRate','mProfit','mTop'].forEach(id => $(id).textContent='—'); return; }
+  const br = ranked.reduce((a,b) => a.monthlyRate>b.monthlyRate?a:b);
+  const bp = projects.reduce((a,b) => a.profitMax>b.profitMax?a:b);
+  $('mRate').textContent = fmtP(br.monthlyRate);
+  $('mProfit').textContent = bp.profitMax.toFixed(1)+'%';
+  $('mTop').textContent = ranked[0].name;
+}
+
+/* ── List (#8: edit + delete buttons) ── */
+function renderList(ranked) {
+  const el = $('projectsList');
+  if (!ranked.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><p>No projects added yet</p><small>Use the panel on the left to add your first project.</small></div>';
+    return;
+  }
+  const maxS = ranked[0].score || 1;
+  el.innerHTML = ranked.map((p,i) => {
+    const perPayoutMid = p.flexible ? ((p.payoutMinPerPayout+p.payoutMaxPerPayout)/2).toFixed(2) : null;
+    return `
+    <div class="project-row${i===0?' top-rank':''}">
+      <div class="rank-badge ${rcls(i)}">${i+1}</div>
+      <div class="proj-info">
+        <div class="proj-name">${p.name}</div>
+        <div class="proj-meta">${p.duration} months · min ${fmt(p.minInv)}${p.flexible ? ' · pays every '+p.payoutEvery+' mo ('+perPayoutMid+'%/payout)' : ''}</div>
+        <div class="proj-pills">
+          <span class="pill pill-red">${p.profitMin.toFixed(1)}%</span>
+          <span style="font-size:11px;color:var(--hint);line-height:20px;">–</span>
+          <span class="pill pill-green">${p.profitMax.toFixed(1)}%</span>
+          <span class="pill pill-blue">${p.monthlyRate.toFixed(2)}%/mo</span>
+          ${p.flexible?'<span class="pill pill-purple">periodic</span>':''}
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round((p.score/maxS)*100)}%;background:${COLORS[i%COLORS.length]};"></div></div>
+      </div>
+      <div class="proj-score"><span class="score-num">${Math.round(p.score)}</span><span class="score-lbl">score</span></div>
+      <div class="action-btns">
+        <button class="act-btn edit" onclick="openEditModal(${p.id})" aria-label="Edit ${p.name}" title="Edit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="act-btn del" onclick="removeProject(${p.id})" aria-label="Remove ${p.name}" title="Delete">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderVerdict(ranked) {
+  const box = $('verdictBox');
+  if (ranked.length < 2) { box.style.display='none'; return; }
+  box.style.display='block';
+  const top=ranked[0], sec=ranked[1], gap=(top.score-sec.score).toFixed(1);
+  const scLabel = {min:'conservative',mid:'midpoint',max:'optimistic'}[scenario];
+  const payNote = top.flexible ? ` It pays every ${top.payoutEvery} month(s) — ${top.numPayouts} payouts, ~${((top.payoutMinPerPayout+top.payoutMaxPerPayout)/2).toFixed(2)}% per payout.` : '';
+  $('verdictText').innerHTML = `On the <strong>${scLabel}</strong> scenario, <strong>${top.name}</strong> ranks #1 (score <strong>${Math.round(top.score)}</strong>) with <strong>${top.profitMin.toFixed(1)}–${top.profitMax.toFixed(1)}%</strong> total return over <strong>${top.duration} months</strong> at <strong>${top.monthlyRate.toFixed(2)}%/month</strong>.${payNote} It leads <strong>${sec.name}</strong> by ${gap} points.`;
+}
+
+function renderChart() {
+  const canvas = $('mainChart');
+  if (!projects.length) { if(chartInst){chartInst.destroy();chartInst=null;} return; }
+  const minR=scoreProjects('min'), midR=scoreProjects('mid'), maxR=scoreProjects('max');
+  const reorder = arr => midR.map(mp => arr.find(p => p.id===mp.id));
+  if (chartInst) { chartInst.destroy(); chartInst=null; }
+  chartInst = new Chart(canvas, {
+    type:'bar', data:{
+      labels: midR.map(p => p.name.length>14 ? p.name.slice(0,13)+'…' : p.name),
+      datasets:[
+        {label:'Conservative',data:reorder(minR).map(p=>Math.round(p.score)),backgroundColor:'rgba(220,38,38,0.7)',borderRadius:4},
+        {label:'Midpoint',data:reorder(midR).map(p=>Math.round(p.score)),backgroundColor:'rgba(217,119,6,0.75)',borderRadius:4},
+        {label:'Optimistic',data:reorder(maxR).map(p=>Math.round(p.score)),backgroundColor:'rgba(5,150,105,0.75)',borderRadius:4},
+      ]
+    }, options:{
+      responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,max:100,grid:{color:'rgba(27,43,94,0.06)'},ticks:{color:'#8FA0BF',font:{size:11}}},x:{grid:{display:false},ticks:{color:'#5A6A8A',font:{size:11},autoSkip:false}}}
+    }
+  });
+}
+
+function updateCalcDropdown() {
+  const sel=$('calcProject'),cur=sel.value,ranked=scoreProjects('mid');
+  sel.innerHTML='<option value="">— choose a project —</option>'+ranked.map(p=>`<option value="${p.id}"${p.id==cur?' selected':''}>${p.name}</option>`).join('');
+}
+
+/* ── Calculator (enhanced: shows %, per-month, and total) ── */
+function calcReturn() {
+  const sel=$('calcProject'),amt=parseFloat($('calcAmt').value),res=$('calcResult');
+  if (!sel.value||!amt||amt<=0) { res.innerHTML=''; return; }
+  const p=projects.find(x=>x.id==sel.value);
+  if (!p) return;
+
+  const profMid = (p.profitMin + p.profitMax) / 2;
+  const retMin = amt*(p.profitMin/100);
+  const retMid = amt*(profMid/100);
+  const retMax = amt*(p.profitMax/100);
+  const moRetMin = retMin / p.duration;
+  const moRetMid = retMid / p.duration;
+  const moRetMax = retMax / p.duration;
+  const moPctMin = (p.profitMin / p.duration);
+  const moPctMid = (profMid / p.duration);
+  const moPctMax = (p.profitMax / p.duration);
+
+  /* Info strip: profit range, duration, monthly rate */
+  const infoHTML = `
+    <div class="calc-info-strip">
+      <div class="calc-info-cell"><div class="calc-info-label">Profit % range</div><div class="calc-info-val">${p.profitMin.toFixed(2)}% – ${p.profitMax.toFixed(2)}%</div></div>
+      <div class="calc-info-cell"><div class="calc-info-label">Duration</div><div class="calc-info-val">${p.duration} months${p.flexible ? ' · every '+p.payoutEvery+' mo' : ''}</div></div>
+      <div class="calc-info-cell"><div class="calc-info-label">Monthly rate (mid)</div><div class="calc-info-val green">${moPctMid.toFixed(3)}%/mo</div></div>
+      <div class="calc-info-cell"><div class="calc-info-label">Investment</div><div class="calc-info-val">${fmt(amt)}</div></div>
+    </div>`;
+
+  /* Payout schedule for periodic projects */
+  let payHTML = '';
+  if (p.flexible && p.payoutEvery && p.numPayouts) {
+    const perMin = retMin / p.numPayouts;
+    const perMid = retMid / p.numPayouts;
+    const perMax = retMax / p.numPayouts;
+    const perPctMin = p.profitMin / p.numPayouts;
+    const perPctMid = profMid / p.numPayouts;
+    const perPctMax = p.profitMax / p.numPayouts;
+    let rows = '', cumMin=0, cumMid=0, cumMax=0;
+    for (let i=1; i<=p.numPayouts; i++) {
+      const mo = i * p.payoutEvery;
+      cumMin+=perMin; cumMid+=perMid; cumMax+=perMax;
+      rows += `<tr>
+        <td class="month">Month ${mo}</td>
+        <td class="amt-con">${fmt(perMin)}<br><span style="font-size:10px;font-weight:400;">(${perPctMin.toFixed(2)}%)</span></td>
+        <td class="amt-mid">${fmt(perMid)}<br><span style="font-size:10px;font-weight:400;">(${perPctMid.toFixed(2)}%)</span></td>
+        <td class="amt-opt">${fmt(perMax)}<br><span style="font-size:10px;font-weight:400;">(${perPctMax.toFixed(2)}%)</span></td>
+        <td class="cumul">${fmt(cumMid)} cumul.</td>
+      </tr>`;
+    }
+    payHTML = `<div class="payout-section" style="margin-top:18px;">
+      <div class="payout-title">Payout schedule — ${p.numPayouts} payouts, every ${p.payoutEvery} month(s)</div>
+      <table class="payout-table">
+        <thead><tr><th>Period</th><th>Conservative</th><th>Midpoint</th><th>Optimistic</th><th style="text-align:right;">Running total (mid)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  }
+
+  /* Dual grid: total period return + per month return */
+  res.innerHTML = `
+    ${infoHTML}
+    <div class="calc-dual-grid">
+      <div class="calc-dual-section">
+        <div class="calc-dual-title">Return — total period (${p.duration} months)</div>
+        <div class="scenario-result-grid" style="grid-template-columns:1fr;gap:8px;margin-top:0;">
+          <div class="scenario-result sr-conservative" style="text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="sr-label">Conservative</div><div class="sr-profit" style="font-size:15px;">${fmt(retMin)}</div></div>
+            <div style="text-align:right;"><div style="font-size:11px;color:var(--muted);">Total value</div><div style="font-size:14px;font-weight:700;color:var(--text);">${fmt(amt+retMin)}</div></div>
+          </div>
+          <div class="scenario-result sr-midpoint" style="text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="sr-label">Midpoint</div><div class="sr-profit" style="font-size:15px;">${fmt(retMid)}</div></div>
+            <div style="text-align:right;"><div style="font-size:11px;color:var(--muted);">Total value</div><div style="font-size:14px;font-weight:700;color:var(--text);">${fmt(amt+retMid)}</div></div>
+          </div>
+          <div class="scenario-result sr-optimistic" style="text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="sr-label">Optimistic</div><div class="sr-profit" style="font-size:15px;">${fmt(retMax)}</div></div>
+            <div style="text-align:right;"><div style="font-size:11px;color:var(--muted);">Total value</div><div style="font-size:14px;font-weight:700;color:var(--text);">${fmt(amt+retMax)}</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="calc-dual-section">
+        <div class="calc-dual-title">Return — per month</div>
+        <div class="scenario-result-grid" style="grid-template-columns:1fr;gap:8px;margin-top:0;">
+          <div class="scenario-result sr-conservative" style="text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="sr-label">Conservative</div><div class="sr-profit" style="font-size:15px;">${fmt(moRetMin)}<span style="font-size:11px;font-weight:400;">/mo</span></div></div>
+            <div style="text-align:right;"><div style="font-size:12px;font-weight:600;color:var(--red);">${moPctMin.toFixed(3)}%/mo</div></div>
+          </div>
+          <div class="scenario-result sr-midpoint" style="text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="sr-label">Midpoint</div><div class="sr-profit" style="font-size:15px;">${fmt(moRetMid)}<span style="font-size:11px;font-weight:400;">/mo</span></div></div>
+            <div style="text-align:right;"><div style="font-size:12px;font-weight:600;color:var(--amber);">${moPctMid.toFixed(3)}%/mo</div></div>
+          </div>
+          <div class="scenario-result sr-optimistic" style="text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="sr-label">Optimistic</div><div class="sr-profit" style="font-size:15px;">${fmt(moRetMax)}<span style="font-size:11px;font-weight:400;">/mo</span></div></div>
+            <div style="text-align:right;"><div style="font-size:12px;font-weight:600;color:var(--green);">${moPctMax.toFixed(3)}%/mo</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${payHTML}`;
+}
+
+function renderDetail(ranked) {
+  const el=$('detailList');
+  if (!ranked.length) { el.innerHTML='<div class="empty-state" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><p>No projects yet</p></div>'; return; }
+  el.innerHTML=ranked.map((p,i)=>{
+    const perPayoutMid = p.flexible && p.numPayouts ? ((p.payoutMinPerPayout+p.payoutMaxPerPayout)/2).toFixed(2) : null;
+    return `
+    <div class="detail-card">
+      <div class="detail-card-header">
+        <div class="rank-badge ${rcls(i)}" style="width:24px;height:24px;font-size:11px;">${i+1}</div>
+        <div class="detail-name">${p.name}</div>
+        ${p.flexible?'<span class="pill pill-purple">periodic</span>':''}
+      </div>
+      <div class="scenario-cols">
+        <div class="sc-col con"><div class="sc-col-label">Conservative</div><div class="sc-col-val">${p.profitMin.toFixed(1)}%</div></div>
+        <div class="sc-col mid"><div class="sc-col-label">Midpoint</div><div class="sc-col-val">${((p.profitMin+p.profitMax)/2).toFixed(1)}%</div></div>
+        <div class="sc-col opt"><div class="sc-col-label">Optimistic</div><div class="sc-col-val">${p.profitMax.toFixed(1)}%</div></div>
+      </div>
+      <table class="detail-table">
+        <tr><td>Duration</td><td>${p.duration} months</td></tr>
+        <tr><td>Monthly rate (mid)</td><td style="color:var(--green);">${((p.profitMin+p.profitMax)/2/p.duration).toFixed(3)}%/mo</td></tr>
+        ${p.flexible?`<tr><td>Payout every</td><td>${p.payoutEvery} month(s)</td></tr>
+        <tr><td>Per payout (mid)</td><td>${perPayoutMid}%</td></tr>
+        <tr><td>Number of payouts</td><td>${p.numPayouts}</td></tr>`:''}
+        <tr><td>Min. investment</td><td>${fmt(p.minInv)}</td></tr>
+        <tr><td>Score (${scenario})</td><td style="color:var(--blue);">${Math.round(p.score)} / 100</td></tr>
+      </table>
+    </div>`;
+  }).join('');
+}
+
+function switchTab(tab, btn) {
+  activeTab=tab;
+  document.querySelectorAll('.snav-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  ['tabRank','tabChart','tabCalc','tabDetail'].forEach(id=>$(id).style.display='none');
+  $('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+  if (tab==='chart') renderChart();
+  if (tab==='detail') renderDetail(scoreProjects(scenario));
+  if (tab==='calc') { updateCalcDropdown(); calcReturn(); }
+}
+
+/* init auto-fill sync on payout interval change */
+$('iPayoutEvery').addEventListener('input', () => { syncAutofill(); checkForm(); });
+</script>
+</body>
+</html>
